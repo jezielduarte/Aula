@@ -1,4 +1,6 @@
-﻿namespace Aula.Entities
+﻿using Newtonsoft.Json;
+
+namespace Aula.Entities
 {
     public class User
     {
@@ -10,19 +12,25 @@
         public void Save()
         {
             //Cria lista de usuario vazia
-            List<string> users = new List<string>();
+            List<User> users = new List<User>();
 
-            //Pega o arquivo no caminho especificado
-            users = File.ReadAllLines("C:\\Teste\\BancodeDados.txt").ToList();
+            //Lê o arquivo JSON e desserializa para uma lista de usuários
+            string file = File.ReadAllText("C:\\Teste\\BancodeDados.json");
 
-            //Concatena os dados do usuario
-            string data = Id + "|" + Name + "|" + Password + "|" + Email + "|";
-            
-            //Adiciona os dados na lista
-            users.Add(data);
+            // Desserializa o arquivo JSON para uma lista de usuários
+            users = JsonConvert.DeserializeObject<List<User>>(file);
+
+            // Pega o maior id cadastrado e soma + 1
+            this.Id = users.Max(x => x.Id) + 1;
+
+            //Adiciona o usuário atual à lista
+            users.Add(this);
+
+            //Serializa a lista para JSON
+            string jsonData = JsonConvert.SerializeObject(users, Formatting.Indented);
 
             //Salva a lista
-            File.WriteAllLines("C:\\Teste\\BancodeDados.txt", users);
+            File.WriteAllText("C:\\Teste\\BancodeDados.json", jsonData);
         }
     }
 }
